@@ -13,7 +13,7 @@ from app.schemas import (
 )
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "model.pkl"
-LOW_CONFIDENCE = 0.20  # tune this after checking real confidence values
+MIN_RATIO = 1.1  # top1/top2 probability ratio, chosen from cross-validation
 
 # Loaded once when the server starts, not on every request
 model = joblib.load(MODEL_PATH)
@@ -39,7 +39,8 @@ def predict(req: ResumeRequest):
         for i in top_idx
     ]
     best = top_3[0]
-    status = "confident" if best.confidence >= LOW_CONFIDENCE else "uncertain"
+    ratio = probs[top_idx[0]] / probs[top_idx[1]]
+    status = "confident" if ratio >= MIN_RATIO else "uncertain"
     return PredictResponse(
         category=best.category,
         confidence=best.confidence,

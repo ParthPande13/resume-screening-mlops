@@ -12,7 +12,7 @@ DATA_PATH = "data/resumes.csv"
 MODEL_PATH = "models/model.pkl"
 
 
-def build_pipeline() -> Pipeline:
+def build_pipeline(C: float = 1.0) -> Pipeline:
     return Pipeline([
         ("tfidf", TfidfVectorizer(
             preprocessor=clean_text,
@@ -21,6 +21,7 @@ def build_pipeline() -> Pipeline:
             sublinear_tf=True,
         )),
         ("clf", LogisticRegression(
+            C = C,
             max_iter=1000,
             class_weight="balanced",
         )),
